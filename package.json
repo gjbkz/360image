@@ -19,7 +19,6 @@
   },
   "devDependencies": {
     "@material-design-icons/svg": "0.14.15",
-    "@nlib/githooks": "0.2.0",
     "@nlib/typing": "4.0.2",
     "@types/node": "20.5.7",
     "@types/react": "18.2.21",
@@ -42,7 +41,7 @@
     "sass": "1.66.1",
     "styled-components": "6.0.7",
     "tsx": "4.23.15",
-    "typescript": "5.2.2"
+    "typescript": "5.4.5"
   },
   "lint-staged": {
     "**/*": "prettier --write --ignore-unknown",
