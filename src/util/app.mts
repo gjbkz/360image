@@ -1,4 +1,9 @@
-import { createTypeChecker, isFiniteNumber, isString } from '@nlib/typing';
+import {
+  isObjectWith,
+  isArrayOf,
+  isFiniteNumber,
+  isString,
+} from '@nlib/typing';
 
 export interface Marker {
   pitch: number;
@@ -7,12 +12,15 @@ export interface Marker {
   id: string;
 }
 
-const isMarker = createTypeChecker<Marker>('Marker', {
-  pitch: isFiniteNumber,
-  yaw: isFiniteNumber,
-  text: isString,
-  id: isString,
-});
+const isMarker = isObjectWith<Marker>(
+  {
+    pitch: isFiniteNumber,
+    yaw: isFiniteNumber,
+    text: isString,
+    id: isString,
+  },
+  'Marker',
+);
 
 export interface Coordinates {
   latitude: number;
@@ -32,20 +40,23 @@ export interface ViewerConfig extends Coordinates {
   initHfov: number;
 }
 
-export const isViewerConfig = createTypeChecker<ViewerConfig>('ViewerConfig', {
-  filename: isString,
-  title: isString,
-  location: isString,
-  northYaw: isFiniteNumber,
-  markers: isMarker.array,
-  latitude: isFiniteNumber,
-  longitude: isFiniteNumber,
-  altitude: isFiniteNumber,
-  initPitch: isFiniteNumber,
-  initYaw: isFiniteNumber,
-  initHfov: isFiniteNumber,
-  elevation: isFiniteNumber,
-});
+export const isViewerConfig = isObjectWith<ViewerConfig>(
+  {
+    filename: isString,
+    title: isString,
+    location: isString,
+    northYaw: isFiniteNumber,
+    markers: isArrayOf(isMarker),
+    latitude: isFiniteNumber,
+    longitude: isFiniteNumber,
+    altitude: isFiniteNumber,
+    initPitch: isFiniteNumber,
+    initYaw: isFiniteNumber,
+    initHfov: isFiniteNumber,
+    elevation: isFiniteNumber,
+  },
+  'ViewerConfig',
+);
 
 export interface GroupConfig {
   title: string;
