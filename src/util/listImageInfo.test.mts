@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert';
 import * as fs from 'node:fs/promises';
-import { isString } from '@nlib/typing';
+import { isArrayOf, isString } from '@nlib/typing';
 import { imagesDir } from '../../build/util/files.mjs';
 import { IFDTag, listImageInfo } from './listImageInfo.mjs';
 
@@ -17,7 +17,9 @@ test('listImageInfo', async () => {
     } else {
       const key = `${tag.namespace || ''}${tag.tag}`;
       const { value } = tag;
-      exifData[key] = isString.array(value) ? value.join('').trim() : value;
+      exifData[key] = isArrayOf(isString)(value)
+        ? value.join('').trim()
+        : value;
     }
   }
   assert.deepStrictEqual(jfifData, {});

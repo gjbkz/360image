@@ -1,12 +1,12 @@
 import { ensure } from '@nlib/typing';
 import type { Viewer } from './pannellum.mjs';
-import { isViewerConfig } from './app.mjs';
+import { isViewerConfig, type ViewerConfig } from './app.mjs';
 import { query } from './dom.mjs';
 import { createFloatParameterStore } from './ParameterStore.mjs';
 
 const cssLink = query('link[rel="stylesheet"][href$="app.css"]', document.head);
 export const indexPagePath = `${cssLink.getAttribute('href')}`.slice(0, -7);
-export const initialViewerConfig = ensure(
+export const initialViewerConfig = ensure<ViewerConfig>(
   JSON.parse(`${query('script#viewer-config').textContent}`),
   isViewerConfig,
 );

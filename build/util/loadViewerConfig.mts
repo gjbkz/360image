@@ -1,5 +1,12 @@
 import * as fs from 'node:fs/promises';
-import { ensure, isArray, isFiniteNumber, isString } from '@nlib/typing';
+import {
+  ensure,
+  isArray,
+  isObjectWith,
+  isOptionalOf,
+  isFiniteNumber,
+  isString,
+} from '@nlib/typing';
 import type { Marker, ViewerConfig } from '../../src/util/app.mjs';
 import { getElevation } from './getElevation.mjs';
 
@@ -9,18 +16,32 @@ export const loadViewerConfig = async (
   jsonFileUrl: URL,
 ): Promise<PartialViewerConfig> => {
   const json = await fs.readFile(jsonFileUrl, 'utf8');
-  const parsed = ensure(JSON.parse(json), {
-    title: isString,
-    markers: isArray.optional,
-    latitude: isFiniteNumber,
-    longitude: isFiniteNumber,
-    altitude: isFiniteNumber,
-    northYaw: isFiniteNumber,
-    elevation: isFiniteNumber.optional,
-    initPitch: isFiniteNumber.optional,
-    initYaw: isFiniteNumber.optional,
-    initHfov: isFiniteNumber.optional,
-  });
+  const parsed = ensure<
+    Omit<
+      PartialViewerConfig,
+      'markers' | 'elevation' | 'initPitch' | 'initYaw' | 'initHfov'
+    > & {
+      markers?: unknown[];
+      elevation?: number;
+      initPitch?: number;
+      initYaw?: number;
+      initHfov?: number;
+    }
+  >(
+    JSON.parse(json),
+    isObjectWith({
+      title: isString,
+      markers: isOptionalOf(isArray),
+      latitude: isFiniteNumber,
+      longitude: isFiniteNumber,
+      altitude: isFiniteNumber,
+      northYaw: isFiniteNumber,
+      elevation: isOptionalOf(isFiniteNumber),
+      initPitch: isOptionalOf(isFiniteNumber),
+      initYaw: isOptionalOf(isFiniteNumber),
+      initHfov: isOptionalOf(isFiniteNumber),
+    }),
+  );
   let updateJson = false;
   let { elevation, initPitch, initYaw, initHfov } = parsed;
   if (!isFiniteNumber(elevation)) {
@@ -64,12 +85,15 @@ const filterMarkers = function* (
     let count = 0;
     for (const item of markers) {
       count += 1;
-      const marker = ensure(item, {
-        pitch: isFiniteNumber,
-        yaw: isFiniteNumber,
-        text: isString,
-        id: isString.optional,
-      });
+      const marker = ensure<Omit<Marker, 'id'> & { id?: string }>(
+        item,
+        isObjectWith({
+          pitch: isFiniteNumber,
+          yaw: isFiniteNumber,
+          text: isString,
+          id: isOptionalOf(isString),
+        }),
+      );
       const id = marker.id || `hs-${count}`;
       yield { ...marker, id };
     }
