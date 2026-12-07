@@ -21,7 +21,7 @@
     "@material-design-icons/svg": "0.14.15",
     "@nlib/typing": "4.0.2",
     "@types/node": "20.5.7",
-    "@types/react": "18.2.21",
+    "@types/react": "19.3.3",
     "@types/react-dom": "18.2.7",
     "@typescript-eslint/eslint-plugin": "6.5.0",
     "@typescript-eslint/parser": "6.5.0",
